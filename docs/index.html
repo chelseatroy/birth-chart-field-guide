@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Birth Chart Field Guide</title>
+<meta name="description" content="Enter your birth date, time, and place and get a plain-English field guide to your birth chart.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✶</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ENTRY FORM -->
+<main id="entry" class="entry">
+  <div class="eyebrow">Birth chart field guide · for someone who knows nothing</div>
+  <h1>Your birth chart, <em>explained like you're new here.</em></h1>
+  <p class="lede">Enter when and where you were born. You'll get an interactive chart wheel and seven short lessons that walk through every piece of it, plus things you can say out loud at brunch.</p>
+  <form class="card" id="form" novalidate>
+    <div class="field"><label for="nm">Name (optional)</label><input id="nm" autocomplete="given-name" placeholder="Shown in the title"></div>
+    <div class="row2">
+      <div class="field"><label for="dt">Birth date</label><input id="dt" type="date" required min="1800-01-01" max="2100-12-31"></div>
+      <div class="field"><label for="tm">Birth time (local)</label><input id="tm" type="time" required></div>
+    </div>
+    <label class="check"><input type="checkbox" id="notime"> I don't know my birth time</label>
+    <div class="field">
+      <label for="place">Birth place</label>
+      <input id="place" autocomplete="off" placeholder="Start typing a city, e.g. Chicago" aria-describedby="placehelp">
+      <ul class="results" id="results" aria-live="polite"></ul>
+      <div class="picked" id="picked"></div>
+    </div>
+    <details id="manual">
+      <summary>Enter coordinates by hand instead</summary>
+      <div class="row2">
+        <div class="field"><label for="lat">Latitude (°N, negative for S)</label><input id="lat" inputmode="decimal" placeholder="41.88"></div>
+        <div class="field"><label for="lon">Longitude (°E, negative for W)</label><input id="lon" inputmode="decimal" placeholder="-87.63"></div>
+      </div>
+      <div class="field" style="margin-top:10px"><label for="tz">Time zone (IANA name)</label><input id="tz" placeholder="America/Chicago" list="tzlist"><datalist id="tzlist"></datalist></div>
+    </details>
+    <div class="err" id="err" role="alert"></div>
+    <button class="go" id="go" type="submit">Make my field guide</button>
+    <p class="privacy" id="placehelp">Everything is calculated in your browser. Nothing you type is stored. The only thing sent anywhere is the place name, to <a href="https://open-meteo.com/en/docs/geocoding-api" target="_blank" rel="noopener">Open-Meteo's free place search</a>, so it can look up coordinates and the time zone. Your chart's link holds your birth details, so share it only with people you'd tell them to.</p>
+  </form>
+</main>
+
+<!-- FIELD GUIDE -->
+<div class="wrap" id="guide" hidden>
+
+<div class="topbar">
+  <a href="./" id="again">← Make another chart</a>
+  <button id="share" type="button">Copy link to this chart</button>
+</div>
+
+<header class="hero">
+  <div class="eyebrow" id="eyebrow">Birth chart field guide · for someone who knows nothing</div>
+  <h1 id="headline"></h1>
+  <div class="birth" id="birth"></div>
+  <p class="lede">Astrologers say "the big three" when they mean your Sun sign, Moon sign, and Rising sign. That is the first thing anyone at brunch will ask about. Yours:</p>
+  <div class="big3" id="big3"></div>
+</header>
+
+<section id="wheel">
+  <div class="eyebrow">Your actual chart</div>
+  <h2>The wheel. Tap anything on it.</h2>
+  <p class="lede" id="wheel-lede">This is a map of the sky at the moment you were born, flattened into a circle. The left edge is the eastern horizon. The top is the highest point in the sky. Tap a planet, a sign, a house number, or one of the lines in the middle, and the panel explains what it is and what it means for you.</p>
+  <div class="toggles" role="group" aria-label="Show aspect lines">
+    <button class="chip" data-f="all" aria-pressed="true">All aspect lines</button>
+    <button class="chip" data-f="soft" aria-pressed="false">Easy ones only</button>
+    <button class="chip" data-f="hard" aria-pressed="false">Tense ones only</button>
+    <button class="chip" data-f="conj" aria-pressed="false">Conjunctions only</button>
+    <button class="chip" data-f="none" aria-pressed="false">Hide lines</button>
+  </div>
+  <div class="chart-layout">
+    <div class="wheel-box"><svg id="svg" viewBox="0 0 640 640" role="img" aria-label="Birth chart wheel"></svg></div>
+    <aside class="explainer" id="ex" aria-live="polite"></aside>
+  </div>
+</section>
+
+<section id="grammar">
+  <div class="eyebrow">Lesson 1 · the grammar</div>
+  <h2>Every chart is a sentence with four parts.</h2>
+  <p class="lede">Almost everything astrologers say comes from combining four ingredients. Once you have these, the rest is vocabulary.</p>
+  <div class="grammar">
+    <div class="gcard"><span class="q">Who</span><h3>Planets</h3><p>The actors. Each planet is one part of you: your identity, your feelings, your mind, your love life, your drive. (Astrologers call the Sun and Moon "planets" too. Not technically correct; nobody cares.)</p></div>
+    <div class="gcard"><span class="q">How</span><h3>Signs</h3><p>The costume or style. The 12 signs are 12 flavors of behavior. A planet in a sign acts in that sign's way. Mars in a bold sign fights loudly; Mars in a gentle sign fights sideways.</p></div>
+    <div class="gcard"><span class="q">Where</span><h3>Houses</h3><p>The stage. The 12 houses are 12 areas of life: home, money, work, love, friends. A planet's house tells you where in your life that part of you shows up most.</p></div>
+    <div class="gcard"><span class="q">With whom</span><h3>Aspects</h3><p>The relationships between actors. When two planets sit at certain angles to each other, they "talk." Some angles are friendly, some argue, some merge.</p></div>
+  </div>
+  <div class="sentence" id="sentence"></div>
+</section>
+
+<section id="planets">
+  <div class="eyebrow">Lesson 2 · the planets, one at a time</div>
+  <h2>Each of your placements, spelled out.</h2>
+  <p class="lede">Read each row left to right: what the planet is, what its sign does to it, what its house adds, then the plain-English sum. The fast-moving planets are personal. The slow, far ones are shared with everyone born around the same time, so don't take those too personally.</p>
+  <div class="plist" id="plist"></div>
+</section>
+
+<section id="signs">
+  <div class="eyebrow">Lesson 3 · the 12 signs</div>
+  <h2>Signs come in elements and modes.</h2>
+  <p class="lede">Every sign has an <b>element</b> (what it's made of) and a <b>mode</b> (how it moves). Fire signs act, Earth signs build, Air signs think, Water signs feel. Cardinal signs start things, Fixed signs keep things going, Mutable signs adapt. Each element appears once in each mode, which is why there are 4 × 3 = 12 signs.</p>
+  <div class="signs" id="signgrid"></div>
+  <div class="balance" id="balance"></div>
+</section>
+
+<section id="houses">
+  <div class="eyebrow">Lesson 4 · the 12 houses</div>
+  <h2>Houses are the rooms of your life.</h2>
+  <p class="lede">Houses are counted counter-clockwise from the Ascendant (the left edge of the wheel). The first house starts at the horizon; the tenth sits at the top. Empty houses are normal and don't mean that area of life is blank. Ten planets can't fill twelve rooms.</p>
+  <div class="houses" id="hgrid"></div>
+  <div class="caveat" id="hcaveat"></div>
+</section>
+
+<section id="aspects">
+  <div class="eyebrow">Lesson 5 · aspects and orbs</div>
+  <h2>Aspects are angles. Orbs are wiggle room.</h2>
+  <p class="lede">Measure the angle between two planets around the circle. If it's close to one of five special angles, those planets have an <b>aspect</b>, meaning they're in conversation. The special angles all come from dividing the 360° circle by 1, 2, 3, 4, or 6.</p>
+  <div class="atypes" id="atypes"></div>
+  <div class="orbdemo">
+    <svg id="orbsvg" viewBox="0 0 300 220" aria-label="Diagram of an orb"></svg>
+    <div style="display:grid;gap:10px">
+      <h3>So what's an orb?</h3>
+      <p>Planets almost never sit at exactly 120° or exactly 90°. The <b>orb</b> is how far from exact the angle can be and still count. Think "close enough."</p>
+      <p id="orbexample"></p>
+      <p>Rules of thumb: under 1° is "exact" and loud. Under 3° is strong. Out at 6–8° it's faint. Astrologers argue about the cutoffs. This chart allows 8° for conjunctions and oppositions, 7° for squares and trines, 4° for sextiles, and 2° less when the Ascendant, Midheaven, or Node is involved.</p>
+    </div>
+  </div>
+  <h3 id="acount"></h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Pair</th><th>Aspect</th><th>Orb</th><th>What it means for you</th></tr></thead>
+    <tbody id="atable"></tbody>
+  </table></div>
+</section>
+
+<section id="patterns">
+  <div class="eyebrow">Lesson 6 · the advanced stuff</div>
+  <h2>What an advanced astrologer would notice first.</h2>
+  <p class="lede">This is the "reading the whole chart" level: patterns that come from looking at several pieces together. These are your best brunch material.</p>
+  <div class="patterns" id="pats"></div>
+  <div class="now" id="now"></div>
+</section>
+
+<section id="brunch">
+  <div class="eyebrow">Lesson 7 · survival kit</div>
+  <h2>Things you can say out loud at brunch.</h2>
+  <div class="phrases" id="phrases"></div>
+  <h3 style="margin-top:14px">Words you might hear, decoded</h3>
+  <div class="gloss" id="gloss"></div>
+  <div class="caveat" id="tcaveat"></div>
+</section>
+
+<footer id="footer"></footer>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
