@@ -233,7 +233,7 @@ export function transitText(tr) {
   const title = `${h.t} is ${verb} your ${h.n}.`;
   const paras = [`"Transits" are where the planets are <i>today</i> compared to your birth chart. Right now ${h.t}, the planet of ${TRANSIT_READ[h.t]}, is at about ${Math.round(h.at % 30)}° ${sName(h.at)}, within ${h.orb.toFixed(1)}° of an exact ${h.type.toLowerCase()} to your ${h.n}. ${h.type === "Conjunction" || h.type === "Opposition" || h.type === "Square" ? "That's one of the transits astrologers watch most closely." : "That's read as a supportive, opportunity-giving transit."}`];
   const rest = tr.hits.slice(1, 4);
-  if (rest.length) paras.push(`Also right now: ${rest.map((x) => `${x.t} makes a ${x.type.toLowerCase()} to your ${x.n} (${x.orb.toFixed(1)}° orb)`).join("; ")}.${tr.hits.length >= 3 ? " Several slow planets aimed at your chart at once. If anyone at brunch knows transits, they will lose it." : ""}`);
+  if (rest.length) paras.push(`Also right now: ${rest.map((x) => `${x.t} makes a ${x.type.toLowerCase()} to your ${x.n} (${x.orb.toFixed(1)}° orb)`).join("; ")}.${tr.hits.length >= 3 ? " Several slow planets aimed at your chart at once. Anyone who follows transits will notice that." : ""}`);
   return { title, paras };
 }
 
@@ -252,7 +252,7 @@ export function phrases(c, pats, tr) {
   if (tr.hits.length) { const h = tr.hits[0]; out.push([`${h.t} is ${({ Conjunction: "transiting", Opposition: "opposing", Square: "squaring", Trine: "trining", Sextile: "sextiling" })[h.type]} my ${h.n} right now.`, "Shows you know about transits. Also true right now."]); }
   const hs = houseSystemNote(c);
   if (hs && hs.includes("same house under both")) out.push(["My chart reads the same in Placidus and Whole Sign, so I don't have to pick a side.", "House systems are a real debate among serious astrologers. This lets you skip it."]);
-  const st = pats.find((p) => p[1].includes("stellium")); if (st) out.push([`I have ${st[1].replace(/^An? /, (m) => m.toLowerCase())}.`, "Stelliums are a favorite brunch topic. Mention whether it's generational."]);
+  const st = pats.find((p) => p[1].includes("stellium")); if (st) out.push([`I have ${st[1].replace(/^An? /, (m) => m.toLowerCase())}.`, "Stelliums are a favorite topic. Mention whether it's generational."]);
   const sect = pats.find((p) => p[1].includes("chart (sect)"));
   const dig = TEN.find((n) => dignityOf(n, P[n].lon) === "dom" && !OUTER.includes(n));
   if (sect && dig) out.push([`${cap(sect[1].split(" ")[1])} chart, ${dig} in domicile.`, "Sect plus dignity. This is deep-cut traditional astrology."]);

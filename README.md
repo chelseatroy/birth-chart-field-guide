@@ -2,7 +2,7 @@
 
 **Live site: https://chelseatroy.github.io/birth-chart-field-guide/**
 
-Enter a birth date, time, and place and get a plain-English, interactive field guide to that birth chart. It's written for someone who knows nothing about astrology and wants to hold their own at brunch.
+Enter a birth date, time, and place and get a plain-English, interactive field guide to that birth chart. It's written for someone who knows nothing about astrology.
 
 The guide includes:
 

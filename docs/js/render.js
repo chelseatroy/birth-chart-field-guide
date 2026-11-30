@@ -20,7 +20,6 @@ export function render(c, meta) {
 
   /* ---------- hero ---------- */
   document.title = meta.name ? `${meta.name}'s Birth Chart` : "Birth Chart Field Guide";
-  $("#eyebrow").textContent = `${meta.name ? esc(meta.name) + "'s b" : "B"}irth chart field guide · for someone who knows nothing`;
   $("#headline").innerHTML = headline(c);
   const utc = c.date.toISOString().slice(11, 16);
   $("#birth").innerHTML = [meta.dateLabel, known ? `${meta.timeLabel} ${meta.zone} (${utc} UTC)` : "Birth time unknown (using noon)", `${esc(meta.place)} · ${Math.abs(c.lat).toFixed(2)}°${c.lat >= 0 ? "N" : "S"} ${Math.abs(c.lon).toFixed(2)}°${c.lon >= 0 ? "E" : "W"}`, `Tropical zodiac · ${known ? c.houseSystem + " houses" : "no houses"}`].map((x) => `<span>${x}</span>`).join("");
