@@ -30,6 +30,8 @@ h2{font-size:clamp(1.7rem,3.4vw,2.4rem);font-weight:800;letter-spacing:-.01em}
 h3{font-size:1.2rem;font-weight:700}
 p{margin:0}
 .glyph{font-family:"Apple Symbols","Segoe UI Symbol","Noto Sans Symbols","DejaVu Sans",sans-serif;font-variant-emoji:text}
+.glyph.pt{font-family:var(--f-mono);font-weight:700;font-size:.85em}
+.prow .who .glyph.pt{font-size:1.1rem;line-height:1.6}
 .mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
 .eyebrow{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
 .lede{color:var(--ink-2);max-width:65ch}

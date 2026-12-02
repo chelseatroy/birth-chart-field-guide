@@ -47,3 +47,23 @@ test("every part of the analysis runs on many random charts", () => {
     assert.doesNotMatch(text, /undefined|NaN|null|\ba [AEIOU]/, `chart ${date.toISOString()}`);
   }
 });
+
+test("Vertex sits on the prime vertical, west of the meridian, with the Anti-Vertex opposite", () => {
+  const D = Math.PI / 180;
+  for (const [iso, lat, lon] of [["2010-10-10T10:10:00Z", 40, -74], ["1985-03-02T22:45:00Z", -33.9, 151.2], ["1999-07-20T04:00:00Z", 51.5, -0.1]]) {
+    const date = new Date(iso), c = E.computeChart({ date, lat, lon }), a = E.angles(date, lat, lon), e = a.eps * D;
+    const l = c.planets.Vertex.lon * D;
+    const dec = Math.asin(Math.sin(e) * Math.sin(l)), ra = Math.atan2(Math.sin(l) * Math.cos(e), Math.cos(l)), H = a.ramc * D - ra;
+    assert.ok(Math.abs(Math.sin(dec) * Math.cos(lat * D) - Math.cos(dec) * Math.cos(H) * Math.sin(lat * D)) < 1e-9, "on prime vertical");
+    assert.ok(Math.sin(H) > 0, "western side");
+    assert.ok(Math.abs(E.sep(c.planets.Vertex.lon, c.planets["Anti-Vertex"].lon) - 180) < 1e-9);
+  }
+  assert.equal(E.computeChart({ date: new Date("2000-01-01T12:00:00Z"), lat: 40, lon: 0, timeKnown: false }).planets.Vertex, undefined);
+});
+
+test("mean Lilith matches the lunar apogee and moves forward about 40° a year", () => {
+  // Meeus ch. 50: mean perigee at J2000.0 is 83.3532°, so the apogee is 263.3532°.
+  assert.ok(E.sep(E.positions(new Date("2000-01-01T11:58:56Z")).Lilith.lon, 263.3532) < 0.001);
+  const p = E.positions(new Date("2020-01-01T00:00:00Z")).Lilith;
+  assert.ok(p.speed > 0.11 && p.speed < 0.112 && !p.retro);
+});

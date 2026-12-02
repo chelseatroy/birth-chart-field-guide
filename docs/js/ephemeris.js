@@ -42,6 +42,11 @@ function trueNode(t) {
   const hx = s.y * s.vz - s.z * s.vy, hy = s.z * s.vx - s.x * s.vz;
   return norm(Math.atan2(hx, -hy) * R2D);
 }
+// Black Moon Lilith: the mean lunar apogee (Meeus, Astronomical Algorithms ch. 50: mean perigee + 180°).
+function meanLilith(t) {
+  const T = t.tt / 36525;
+  return norm(83.3532465 + 4069.0137287 * T - 0.01032 * T * T - T ** 3 / 80053 + T ** 4 / 18999000 + 180);
+}
 function speed(fn, t) {
   const a = fn(t.AddDays(-0.5)), b = fn(t.AddDays(0.5));
   let d = b - a; if (d > 180) d -= 360; if (d < -180) d += 360;
@@ -56,6 +61,7 @@ export function positions(date) {
     out[b] = { lon: f(t), speed: sp, retro: sp < 0 };
   }
   out["North Node"] = { lon: trueNode(t), speed: speed(trueNode, t), retro: true };
+  out.Lilith = { lon: meanLilith(t), speed: speed(meanLilith, t), retro: false };
   return out;
 }
 
@@ -63,14 +69,18 @@ export function positions(date) {
 const atan2d = (y, x) => norm(Math.atan2(y, x) * R2D);
 const raToLon = (ra, eps) => atan2d(Math.sin(ra * D2R), Math.cos(ra * D2R) * Math.cos(eps * D2R));
 
+const ascOf = (ramc, eps, lat) => atan2d(Math.cos(ramc * D2R), -(Math.sin(eps * D2R) * Math.tan(lat * D2R) + Math.cos(eps * D2R) * Math.sin(ramc * D2R)));
 export function angles(date, lat, lonEast) {
   const t = A.MakeTime(date);
   const eps = A.e_tilt(t).tobl;
   const ramc = norm(A.SiderealTime(t) * 15 + lonEast);
-  const r = ramc * D2R, e = eps * D2R, f = lat * D2R;
+  const r = ramc * D2R, e = eps * D2R;
   const mc = atan2d(Math.sin(r), Math.cos(r) * Math.cos(e));
-  const asc = atan2d(Math.cos(r), -(Math.sin(e) * Math.tan(f) + Math.cos(e) * Math.sin(r)));
-  return { asc, mc, ramc, eps };
+  const asc = ascOf(ramc, eps, lat);
+  // Vertex: where the prime vertical meets the ecliptic in the west. Same formula as the
+  // Ascendant, taken at the co-latitude with the RAMC turned half a circle.
+  const vertex = ascOf(norm(ramc + 180), eps, 90 - lat);
+  return { asc, mc, ramc, eps, vertex };
 }
 
 // Placidus cusps. Returns null where Placidus is undefined (polar latitudes).
@@ -114,15 +124,19 @@ export const ASPECT_DEFS = [
   { name: "Trine", deg: 120, orb: 7 },
   { name: "Opposition", deg: 180, orb: 8 },
 ];
-const POINTS = new Set(["Ascendant", "Midheaven", "North Node"]);
+// Points (not planets) get 2° less orb. The Vertex only counts when it's within 2°, and the
+// Anti-Vertex is left out (its aspects just mirror the Vertex's).
+const POINTS = new Set(["Ascendant", "Midheaven", "North Node", "Lilith", "Vertex"]);
+const ORB_CAP = { Vertex: 2 };
 export function aspects(points) {
   const names = Object.keys(points), out = [];
   for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) {
     const a = names[i], b = names[j];
     if (POINTS.has(a) && POINTS.has(b)) continue;
+    if (a === "Anti-Vertex" || b === "Anti-Vertex") continue;
     const d = sep(points[a], points[b]);
     for (const asp of ASPECT_DEFS) {
-      const allow = asp.orb - (POINTS.has(a) || POINTS.has(b) ? 2 : 0);
+      const allow = Math.min(asp.orb - (POINTS.has(a) || POINTS.has(b) ? 2 : 0), ORB_CAP[a] ?? 99, ORB_CAP[b] ?? 99);
       const orb = Math.abs(d - asp.deg);
       if (orb <= allow) { out.push({ a, b, type: asp.name, orb, angle: d }); break; }
     }
@@ -142,6 +156,8 @@ export function computeChart({ date, lat, lon, timeKnown = true }) {
     chart.wholeSignCusps = wholeSign(ang.asc);
     chart.cusps = p || chart.wholeSignCusps;
     chart.houseSystem = p ? "Placidus" : "Whole Sign";
+    planets.Vertex = { lon: ang.vertex, speed: 0, retro: false };
+    planets["Anti-Vertex"] = { lon: norm(ang.vertex + 180), speed: 0, retro: false };
     for (const k in planets) {
       planets[k].house = houseOf(planets[k].lon, chart.cusps);
       planets[k].wsHouse = houseOf(planets[k].lon, chart.wholeSignCusps);

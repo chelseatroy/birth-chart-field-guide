@@ -18,7 +18,9 @@ export const SIGNS = [
 export const TRAD_RULER = ["Mars", "Venus", "Mercury", "Moon", "Sun", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Saturn", "Jupiter"];
 export const MODERN_RULER = ["Mars", "Venus", "Mercury", "Moon", "Sun", "Mercury", "Venus", "Pluto", "Jupiter", "Saturn", "Uranus", "Neptune"];
 
-export const ORDER = ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto", "North Node"];
+export const ORDER = ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto", "North Node", "Lilith", "Vertex", "Anti-Vertex"];
+// Points that never go retrograde in a way worth mentioning, and aren't planets.
+export const NOT_PLANETS = ["North Node", "Lilith", "Vertex", "Anti-Vertex"];
 export const PERSONAL = ["Sun", "Moon", "Mercury", "Venus", "Mars"];
 export const OUTER = ["Uranus", "Neptune", "Pluto"];
 
@@ -56,6 +58,15 @@ export const PLANETS = {
   "North Node": { g: "☊", noun: "your direction of growth", short: "growth", tier: "Points, not planets",
     what: "Not a planet. It's the mathematical point where the Moon's orbit crosses the Sun's path. Astrologers read it as your direction of growth, your \"soul's homework.\" The South Node, directly opposite, is your comfort zone.",
     where: "Your growth lies in" },
+  "Lilith": { g: "⚸", noun: "your untamed side", short: "the untamed",
+    what: "Not a planet. Black Moon Lilith is the point where the Moon swings farthest from Earth in its orbit (the lunar apogee). Astrologers read it as your wild, unapologetic side: what you refuse to tame, what you were shamed for, and where you won't be told no.",
+    where: "Your untamed, won't-be-told-no streak comes out around" },
+  "Vertex": { g: "Vx", noun: "your fated encounters", short: "fate",
+    what: "Not a planet. A point on the western side of the chart, where the east-west circle through the sky directly overhead (the prime vertical) meets the Sun's path. Astrologers read it as a \"fate point\": the people and events that seem to arrive out of nowhere and change your course.",
+    where: "Fated meetings and turning points tend to arrive through" },
+  "Anti-Vertex": { g: "AVx", noun: "how you meet fate", short: "self in fate",
+    what: "Not a planet. The point directly opposite the Vertex, on the eastern side of the chart. If the Vertex is what fate sends your way, the Anti-Vertex is what you bring to the meeting: how you show up when life suddenly changes course.",
+    where: "You meet life's sudden turns by leaning on" },
 };
 
 // PLANET_SIGN[planet][signIndex]
@@ -213,6 +224,48 @@ export const PLANET_SIGN = {
     "In Capricorn: growth comes through responsibility, ambition, and building something lasting.",
     "In Aquarius: growth comes through community, innovation, and thinking about the collective.",
     "In Pisces: growth comes through surrender, compassion, and trusting intuition.",
+  ],
+  "Lilith": [
+    "In Aries: you refuse to wait your turn or ask permission. Anger and independence are the parts of you others tried to tone down.",
+    "In Taurus: you won't apologize for wanting pleasure, comfort, and your body on your own terms.",
+    "In Gemini: you say the thing nobody's supposed to say. Your voice and your questions were once called too much.",
+    "In Cancer: you resist being made the caretaker by default. Your needs come first sometimes, and that's allowed.",
+    "In Leo: you want to be seen, loudly, and you're done shrinking so others feel comfortable.",
+    "In Virgo: you reject being told how to be useful or pure. Your standards are your own, not someone else's checklist.",
+    "In Libra: you won't keep the peace at your own expense. You refuse to be the agreeable one just to be liked.",
+    "In Scorpio: you're unafraid of taboo, desire, and power. Lilith is intense here, and so are you.",
+    "In Sagittarius: you won't be fenced in by anyone's beliefs. Your freedom and your truth aren't up for negotiation.",
+    "In Capricorn: you refuse to play by rules you didn't write, and you're ambitious in ways people don't expect.",
+    "In Aquarius: you're the outsider on purpose. You won't fit in just to belong.",
+    "In Pisces: you won't be a martyr. Your dreams, your sensitivity, and your boundaries are yours to keep.",
+  ],
+  "Vertex": [
+    "In Aries: fate arrives fast and pushes you to act, often through bold or impatient people.",
+    "In Taurus: fate shows up through steady people and slow-building situations around money, comfort, or your body.",
+    "In Gemini: fate comes through conversations, messages, siblings, and chance encounters close to home.",
+    "In Cancer: fate comes through family, home, and people who make you feel taken care of.",
+    "In Leo: fate comes through romance, creativity, and people who see you shine.",
+    "In Virgo: fate comes through work, health, and people you meet by being useful.",
+    "In Libra: fate comes through partners. One-on-one relationships are where your turning points tend to happen.",
+    "In Scorpio: fate comes through intense, transforming connections and things you can't go back from.",
+    "In Sagittarius: fate comes through travel, teachers, school, and people from far away.",
+    "In Capricorn: fate comes through career, mentors, and people with authority.",
+    "In Aquarius: fate comes through friends, groups, and people who are a little unusual.",
+    "In Pisces: fate comes through dreams, intuition, and people who seem to appear out of the fog.",
+  ],
+  "Anti-Vertex": [
+    "In Aries: you meet fate head-on, with courage and quick action.",
+    "In Taurus: you meet fate by staying steady and trusting what you've built.",
+    "In Gemini: you meet fate by asking questions and talking it through.",
+    "In Cancer: you meet fate with feeling, and by protecting the people you love.",
+    "In Leo: you meet fate with heart and a willingness to be seen.",
+    "In Virgo: you meet fate by getting practical and fixing what needs fixing.",
+    "In Libra: you meet fate with diplomacy and an eye for what's fair.",
+    "In Scorpio: you meet fate by going deep and refusing to look away.",
+    "In Sagittarius: you meet fate with optimism and a sense that it means something.",
+    "In Capricorn: you meet fate with discipline and a long-term plan.",
+    "In Aquarius: you meet fate by doing it your own way, a little detached.",
+    "In Pisces: you meet fate by letting go and trusting the current.",
   ],
 };
 

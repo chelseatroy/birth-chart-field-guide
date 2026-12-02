@@ -16,7 +16,7 @@ Everything runs in the browser. There is no server and nothing gets stored.
 
 | File | What it does |
 |---|---|
-| `docs/js/ephemeris.js` | Planet positions ([Astronomy Engine](https://github.com/cosinekitty/astronomy), vendored, MIT), true lunar node, Ascendant/Midheaven, Placidus houses (Whole Sign fallback near the poles), aspects. |
+| `docs/js/ephemeris.js` | Planet positions ([Astronomy Engine](https://github.com/cosinekitty/astronomy), vendored, MIT), true lunar node, mean Black Moon Lilith, Ascendant/Midheaven, Vertex/Anti-Vertex, Placidus houses (Whole Sign fallback near the poles), aspects. |
 | `docs/js/content.js` | The words: every planet-in-sign reading, houses, aspect types, dignities, glossary. |
 | `docs/js/analysis.js` | Turns a chart into findings: headline, chart ruler, moon phase, sect, dignity, stelliums, grand trines, T-squares, transits, Saturn/Jupiter returns, phrasebook. |
 | `docs/js/render.js` | Draws the wheel and the lessons. |

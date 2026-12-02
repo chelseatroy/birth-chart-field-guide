@@ -1,18 +1,20 @@
 // Draws the field guide for one computed chart.
 import { signOf, norm, sep, risingWindow } from "./ephemeris.js";
-import { SIGNS, PLANETS, PLANET_SIGN, HOUSES, HOUSE_TYPE, ANGLES, ATYPE, GLOSS, ORDER, TRAD_RULER, RISING_FIRST_IMPRESSION, MC_PUBLIC, DESC_PARTNER, IC_HOME } from "./content.js";
+import { SIGNS, PLANETS, PLANET_SIGN, HOUSES, HOUSE_TYPE, ANGLES, ATYPE, GLOSS, ORDER, NOT_PLANETS, TRAD_RULER, RISING_FIRST_IMPRESSION, MC_PUBLIC, DESC_PARTNER, IC_HOME } from "./content.js";
 import { ord, headline, bigThree, planetSum, houseLine, aspectMeaning, balance, patterns, houseSystemNote, transits, transitText, phrases } from "./analysis.js";
 
 const EL = { Fire: "var(--fire)", Earth: "var(--earth)", Air: "var(--air)", Water: "var(--water)" };
 const T = "︎";
 const NS = "http://www.w3.org/2000/svg";
 const $ = (s) => document.querySelector(s);
+// Planet glyph as HTML. Vertex points use letters ("Vx"), set in the mono font.
+const gl = (n) => { const g = PLANETS[n].g; return g.length > 1 ? `<span class="glyph pt">${g}</span>` : `<span class="glyph">${g}${T}</span>`; };
 const dm = (l) => { const d = ((l % 30) + 30) % 30; return `${Math.floor(d)}°${String(Math.floor((d % 1) * 60)).padStart(2, "0")}′`; };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 function el(tag, attrs = {}, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
 
 export function render(c, meta) {
-  const P = c.planets, names = ORDER;
+  const P = c.planets, names = ORDER.filter((n) => P[n]);
   const known = c.timeKnown;
   const hOf = (n) => P[n].house;
   const posOf = (n) => n === "Ascendant" ? c.asc : n === "Midheaven" ? c.mc : P[n].lon;
@@ -81,7 +83,8 @@ export function render(c, meta) {
     const [ix, iy] = pt(R3 + 2, p.l); el("circle", { cx: ix, cy: iy, r: 2.5, fill: "var(--ink)" }, svg);
     const [x, y] = pt(R, p.d);
     el("circle", { cx: x, cy: y, r: 17, class: "hit", fill: "var(--wheel-bg)", stroke: "var(--rule)" }, g);
-    const t = el("text", { x, y: y - 2, "text-anchor": "middle", "dominant-baseline": "central", "font-size": 20, class: "glyph" }, g); t.textContent = PLANETS[p.n].g + T;
+    const gl = PLANETS[p.n].g, word = gl.length > 1;
+    const t = el("text", word ? { x, y: y - 1, "text-anchor": "middle", "dominant-baseline": "central", "font-size": gl.length > 2 ? 10 : 12, "font-weight": 700, "font-family": "var(--f-mono)" } : { x, y: y - 2, "text-anchor": "middle", "dominant-baseline": "central", "font-size": 20, class: "glyph" }, g); t.textContent = word ? gl : gl + T;
     const [dx, dy] = pt(R - 29, p.d);
     const t2 = el("text", { x: dx, y: dy, "text-anchor": "middle", "dominant-baseline": "central", "font-size": 10, "font-family": "var(--f-mono)", style: "fill:var(--ink-2)" }, g);
     t2.textContent = Math.floor(p.l % 30) + "°" + (P[p.n].retro && p.n !== "North Node" ? "R" : "");
@@ -103,8 +106,8 @@ export function render(c, meta) {
     ["Lines in the middle", "<b>Aspects</b>. <span style=\"color:var(--soft)\">Teal dashed</span> = easy (trine, sextile). <span style=\"color:var(--hard)\">Red solid</span> = tense (square, opposition). <span style=\"color:var(--conj)\">Purple arcs</span> = conjunctions. Thicker and darker = tighter orb."],
     ...(known ? [["AC · MC · DC · IC", "The four <b>angles</b>: eastern horizon, top of the sky, western horizon, bottom of the sky."]] : [])], "Tap anything on the wheel. Rows in the aspect table below open here too.");
   function showPlanet(n) { const p = P[n], info = PLANETS[n], si = signOf(p.lon), s = SIGNS[si];
-    panel("Planet", `<span class="glyph">${info.g}${T}</span> ${n} in ${s.name}`, [
-      ["What is " + (n === "North Node" ? "the North Node" : n === "Sun" || n === "Moon" ? "the " + n : n) + "?", info.what],
+    panel("Planet", `${gl(n)} ${n} in ${s.name}`, [
+      ["What is " + (["North Node", "Vertex", "Anti-Vertex", "Sun", "Moon"].includes(n) ? "the " + n : n) + "?", info.what],
       [`In ${s.name} ${s.g}${T}`, PLANET_SIGN[n][si]],
       ...(known ? [[`In the ${ord(p.house)} house`, houseLine(c, n)]] : []),
       ["Put together, for you", planetSum(c, n), true]], `<span class="mono">${dm(p.lon)} ${s.name}${p.retro && n !== "North Node" ? " · retrograde" : ""}</span>`); }
@@ -116,7 +119,7 @@ export function render(c, meta) {
     panel("House", `${ord(i + 1)} house: ${h.name}`, [["What it covers", h.desc], ["Type", HOUSE_TYPE[h.type]],
       ["In your chart", `Starts in ${cs.name} ${cs.g}${T}. ` + (here.length ? `Planets here: <b>${here.join(", ")}</b>.` : `It's empty. To read an empty house, look at its sign's ruler (${TRAD_RULER[signOf(c.cusps[i])]}) and where that planet sits: your ${TRAD_RULER[signOf(c.cusps[i])]} is in the ${ord(P[TRAD_RULER[signOf(c.cusps[i])]].house)} house.`), true]]); }
   const angleYours = (n) => { const lon = { Ascendant: c.asc, Midheaven: c.mc, Descendant: norm(c.asc + 180), IC: norm(c.mc + 180) }[n]; const s = signOf(lon);
-    const near = names.filter((x) => x !== "North Node" && sep(P[x].lon, lon) <= 5);
+    const near = names.filter((x) => !NOT_PLANETS.includes(x) && sep(P[x].lon, lon) <= 5);
     const base = { Ascendant: `${SIGNS[s].name} rising at ${Math.floor(lon % 30)}°. ${RISING_FIRST_IMPRESSION[s]}`, Midheaven: `${SIGNS[s].name} Midheaven at ${Math.floor(lon % 30)}°. ${MC_PUBLIC[s]}`, Descendant: `${SIGNS[s].name} Descendant. ${DESC_PARTNER[s]}`, IC: `${SIGNS[s].name} IC. ${IC_HOME[s]}` }[n];
     return { lon, text: base + (near.length ? ` Your ${near.join(" and ")} ${near.length > 1 ? "sit" : "sits"} right on it, which makes this angle extra loud.` : "") }; };
   function showAngle(n) { const y = angleYours(n); panel("Angle", `${ANGLES[n].g} · ${n}`, [["What it is", ANGLES[n].what], ["Yours", y.text, true]], `<span class="mono">${dm(y.lon)} ${SIGNS[signOf(y.lon)].name}</span>`); }
@@ -142,7 +145,7 @@ export function render(c, meta) {
   names.forEach((n) => { const info = PLANETS[n], p = P[n], si = signOf(p.lon), s = SIGNS[si];
     if (info.tier) { const t = document.createElement("div"); t.className = "tier"; t.textContent = info.tier; plist.appendChild(t); }
     const d = document.createElement("div"); d.className = "prow";
-    d.innerHTML = `<div class="who"><span class="glyph">${info.g}${T}</span>${n}<span class="mono" style="font-size:.78rem;color:var(--muted);font-weight:400">${dm(p.lon)} ${s.name}${p.retro && n !== "North Node" ? " R" : ""}</span></div>
+    d.innerHTML = `<div class="who">${gl(n)}${n}<span class="mono" style="font-size:.78rem;color:var(--muted);font-weight:400">${dm(p.lon)} ${s.name}${p.retro && n !== "North Node" ? " R" : ""}</span></div>
       <div${known ? "" : ' style="grid-column:span 1"'}><span class="k">The planet</span><p class="t">${info.what}</p></div>
       <div${known ? "" : ' style="grid-column:span 2"'}><span class="k">The sign · <span style="color:${EL[s.el]}">${s.name}</span></span><p class="t">${PLANET_SIGN[n][si]}</p></div>
       ${known ? `<div><span class="k">The house · ${ord(p.house)}</span><p class="t">${houseLine(c, n)}</p></div>` : ""}
@@ -169,7 +172,7 @@ export function render(c, meta) {
   const hg = $("#hgrid"); hg.innerHTML = "";
   if (known) HOUSES.forEach((h, i) => { const here = names.filter((n) => hOf(n) === i + 1); const cs = SIGNS[signOf(c.cusps[i])];
     const d = document.createElement("div"); d.className = "house" + (here.length ? " full" : "");
-    d.innerHTML = `<div class="num">${i + 1}</div><div class="n">${h.name}</div><p>${h.desc}</p><div class="ang">${h.type} · starts in ${cs.name}</div><div class="occ">${here.length ? `<b>${here.map((n) => `<span class="glyph">${PLANETS[n].g}${T}</span> ${n}`).join(", ")}</b>` : `<span style="color:var(--muted)">Empty</span>`}</div>`; hg.appendChild(d); });
+    d.innerHTML = `<div class="num">${i + 1}</div><div class="n">${h.name}</div><p>${h.desc}</p><div class="ang">${h.type} · starts in ${cs.name}</div><div class="occ">${here.length ? `<b>${here.map((n) => `${gl(n)} ${n}`).join(", ")}</b>` : `<span style="color:var(--muted)">Empty</span>`}</div>`; hg.appendChild(d); });
   else HOUSES.forEach((h, i) => { const d = document.createElement("div"); d.className = "house"; d.innerHTML = `<div class="num">${i + 1}</div><div class="n">${h.name}</div><p>${h.desc}</p>`; hg.appendChild(d); });
   $("#hcaveat").innerHTML = known ? houseSystemNote(c) : "<b>Your houses need a birth time.</b> The houses depend on which part of the sky was rising at the exact minute you were born, and that changes every few minutes. If you can find your time (a birth certificate, a baby book, a parent's memory), come back and add it.";
 
@@ -189,7 +192,8 @@ export function render(c, meta) {
     d.insertAdjacentHTML("beforeend", `<span class="pill" style="color:${t.c}">${t.feel} · ${t.deg}° · ${["1", "1/6", "1/4", "1/3", "1/2"][[0, 60, 90, 120, 180].indexOf(t.deg)]} circle</span><p>${t.short}</p><p><b>You have ${mine}.</b></p>`); at.appendChild(d); });
 
   /* ---------- orb demo (uses your tightest non-conjunction aspect) ---------- */
-  const demo = aspects.find((a) => a.type !== "Conjunction" && !["Ascendant", "Midheaven", "North Node"].includes(a.a) && !["Ascendant", "Midheaven", "North Node"].includes(a.b)) || null;
+  const notPl = ["Ascendant", "Midheaven", ...NOT_PLANETS];
+  const demo = aspects.find((a) => a.type !== "Conjunction" && !notPl.includes(a.a) && !notPl.includes(a.b)) || null;
   const s = $("#orbsvg"); s.innerHTML = "";
   if (demo) {
     const t = ATYPE[demo.type], allow = { Sextile: 4, Square: 7, Trine: 7, Opposition: 8 }[demo.type];

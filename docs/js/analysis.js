@@ -1,6 +1,6 @@
 // Turns a computed chart into readable findings: headline, sums, patterns, transits, phrases.
 import { signOf, sep, norm, nowPositions, returns, ASPECT_DEFS } from "./ephemeris.js";
-import { SIGNS, PLANETS, PLANET_SIGN, HOUSES, ATYPE, ANGLE_NOUN, DIGNITY, DIGNITY_WORD, MOON_PHASES, TRAD_RULER, MODERN_RULER, ORDER, PERSONAL, OUTER, RISING_FIRST_IMPRESSION, cap } from "./content.js";
+import { SIGNS, PLANETS, PLANET_SIGN, HOUSES, ATYPE, ANGLE_NOUN, DIGNITY, DIGNITY_WORD, MOON_PHASES, TRAD_RULER, MODERN_RULER, ORDER, NOT_PLANETS, PERSONAL, OUTER, RISING_FIRST_IMPRESSION, cap } from "./content.js";
 
 export const ord = (n) => n + (["th", "st", "nd", "rd"][((n % 100) - 20) % 10] || ["th", "st", "nd", "rd"][n % 100] || "th");
 export const sName = (lon) => SIGNS[signOf(lon)].name;
@@ -55,6 +55,21 @@ export function planetSum(c, name) {
     const south = SIGNS[(s + 6) % 12].name;
     const sh = c.timeKnown ? ` in the ${ord(((p.house + 5) % 12) + 1)} house` : "";
     return `Your growth is ${c.timeKnown ? `in ${HOUSES[p.house - 1].theme}, ` : ""}approached the ${sign.name} way. Your South Node is in ${south}${sh}: that's the comfort zone you're meant to grow past, not abandon.`;
+  }
+  if (name === "Lilith") {
+    bits.push(`Your Lilith works ${sign.style}${c.timeKnown ? `, and it's most raw around ${HOUSES[p.house - 1].theme}` : ""}.`);
+    bits.push(`Lilith spends about nine months in each sign, so everyone born near you shares the sign.${c.timeKnown ? " The house is the personal part." : ""}`);
+    const conj = c.aspects.find((a) => (a.a === name || a.b === name) && a.type === "Conjunction" && !["Ascendant", "Midheaven"].includes(a.a === name ? a.b : a.a));
+    if (conj) { const other = conj.a === name ? conj.b : conj.a; bits.push(`It sits right on your ${other} (${conj.orb.toFixed(2)}°), so that part of you carries Lilith's defiant streak.`); }
+    return bits.join(" ");
+  }
+  if (name === "Vertex" || name === "Anti-Vertex") {
+    const vx = name === "Vertex", opp = c.planets[vx ? "Anti-Vertex" : "Vertex"];
+    bits.push(vx ? `Turning points tend to arrive through ${HOUSES[p.house - 1].theme}, in ${an(sign.name)} way.` : `When life changes course, you lean on ${HOUSES[p.house - 1].theme}, and you handle it the ${sign.name} way.`);
+    bits.push(`Its partner, the ${vx ? "Anti-Vertex" : "Vertex"}, sits directly opposite in ${sName(opp.lon)} in your ${ord(opp.house)} house.`);
+    const on = ORDER.filter((n) => !NOT_PLANETS.includes(n) && sep(c.planets[n].lon, p.lon) <= 2);
+    if (on.length) bits.push(`Your ${list(on)} ${on.length > 1 ? "sit" : "sits"} within 2° of it. Astrologers say that ties ${on.length > 1 ? "those planets" : "that planet"} to the fated encounters in your life.`);
+    return bits.join(" ");
   }
   const generational = OUTER.includes(name);
   if (generational) bits.push(`The sign is your whole generation.${c.timeKnown ? ` The house is yours: ${HOUSES[p.house - 1].theme} is where this planet's energy plays out for you.` : ""}`);
@@ -185,7 +200,7 @@ export function patterns(c) {
 export function houseSystemNote(c) {
   if (!c.timeKnown) return null;
   if (c.houseSystem === "Whole Sign") return `You were born far enough from the equator that Placidus houses can't be calculated (the math breaks near the poles). This chart uses <b>Whole Sign</b> houses instead, where each sign is one whole house.`;
-  const diff = ORDER.filter((n) => c.planets[n].house !== c.planets[n].wsHouse);
+  const diff = ORDER.filter((n) => !NOT_PLANETS.includes(n) || n === "North Node").filter((n) => c.planets[n].house !== c.planets[n].wsHouse);
   if (!diff.length) return `<b>An advanced point you can bring up:</b> there are several ways to divide the sky into houses. The two big ones are <b>Placidus</b> (used here, the most common in modern Western astrology) and <b>Whole Sign</b> (older, very popular now), where each sign is simply one whole house. <b>Every one of your planets lands in the same house under both systems.</b> Your chart reads the same no matter which camp is at the table.`;
   return `<b>An advanced point you can bring up:</b> there are several ways to divide the sky into houses. The two big ones are <b>Placidus</b> (used here) and <b>Whole Sign</b> (older, very popular now), where each sign is simply one whole house. In Whole Sign, ${list(diff.map((n) => `${n} moves to the ${ord(c.planets[n].wsHouse)}`))}. If someone at the table uses Whole Sign, that's why their reading of your houses might differ.`;
 }
